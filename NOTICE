@@ -1,0 +1,5 @@
+Erdos867Upper13.lean builds on the Lean proof submitted to Left to Solve
+(https://github.com/lefttosolve2/open-math-agents/pull/5302, by JaviSoto),
+published there under the Apache License 2.0. The dyadic pair-layer argument,
+the local rules and the reverse-unit-propagation checker are taken from it and
+modified as described in README.md.
