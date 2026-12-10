@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 867: consecutive-sum-free subsets of {1,…,N} have at most (2/3 − 13/3840)N + O(log N) elements"
+  description: >-
+    A finite set A = {a_1 < ... < a_t} of positive integers is consecutive-sum-free
+    if no sum a_i + a_{i+1} + ... + a_j of two or more consecutive elements lies in A
+    (Erdős Problem 867). Coppersmith and Phillips (1996) proved that such a set
+    A ⊆ {1, ..., N} has |A| ≤ (2/3 − 1/512)N + log N. This Lean 4 formalization
+    proves the stronger upper bound |A| ≤ (2/3 − 13/3840)N + O(log N), in the
+    explicit form 3840|A| ≤ 2547N + 3840(2⌊log_4 N⌋ + 11000) for every N, and in
+    the asymptotic form |A| ≤ (2/3 − 13/3840)N + C(log N + 1) for some constant C,
+    which is the statement proposed as erdos_867.variants.upper_bound_13_3840 for
+    Google DeepMind's Formal Conjectures. The proof follows the dyadic window
+    argument of Coppersmith and Phillips: a local lemma bounds a weighted count
+    of unforced holes in six windows near i·t (i = 1, 3, 4, 12, 16, 48), and
+    summing it over t gives the global bound. The local lemma is strengthened
+    from window cost at least 8, as in the earlier Lean formalization this work
+    extends, to cost at least 13; its finite case analysis is a SAT refutation
+    for each parity of t whose reverse-unit-propagation certificate is checked
+    in the Lean kernel by decide +kernel. The lower bound (13/24)N − O(1) of
+    Coppersmith and Phillips is not addressed.
+  authors:
+    - "jakehdchoi"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "jakehdchoi"
+  homepage: "https://github.com/jakehdchoi/erdos867-upper"
+
+classification:
+  arxiv: [math.CO, math.NT]
+  msc2020: [11B75, 05A20]
+
+sources:
+  - title: "On a question of Erdős on subsequence sums"
+    authors:
+      - "Don Coppersmith"
+      - "Steven Phillips"
+    id: "doi:10.1137/S0895480193244139"
+    type: paper
+    location: "SIAM Journal on Discrete Mathematics 9(2) (1996), 173–177"
+    relationship: adapts
+    note: >-
+      Source of the upper bound (2/3 − 1/512)N + log N and of the dyadic
+      window method. The present result keeps the method (pair layers,
+      forced values, local windows near i·t) and improves the constant 1/512
+      to 13/3840 by strengthening the local lemma with a computer-checked case
+      analysis. The additive error is O(log N) with an explicit constant, not
+      exactly log N.
+    author_endorsement: not-contacted
+  - title: "Erdős Problem #867"
+    contributors:
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+      - name: "Thomas Bloom"
+        role: "maintainer of erdosproblems.com"
+    id: "https://www.erdosproblems.com/867"
+    type: "web discussion"
+    relationship: background
+    note: "Statement of the problem and summary of the known bounds."
+  - title: "Adding numbers - on a problem of P. Erdős"
+    authors:
+      - "R. Freud"
+    type: paper
+    location: "James Cook Mathematical Notes (1993), 6199–6202"
+    relationship: background
+    note: "Lower-bound construction of density 19/36, disproving the N/2 + O(1) guess. Not used in the proof."
+
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/5302"
+    relationship: builds-on
+    note: >-
+      Lean proof (Apache-2.0, submitted by JaviSoto; the pull request states it
+      was produced with an OpenAI Codex agent) of the Coppersmith–Phillips bound
+      (2/3 − 1/512)N + log N, using a local window lemma of cost at least 8
+      checked by a kernel RUP certificate. This project reuses its pair-layer
+      argument, local rules and RUP checker (see NOTICE), replaces the budget
+      clauses by sequential hole counters, raises the local bound to 13,
+      re-derives the global count for the new weights, and bounds the lowest
+      layer by induction.
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/867.lean"
+    relationship: other
+    note: >-
+      The definition ConsecutiveSumFree is copied verbatim from this file. The
+      Challenge theorem erdos_867.variants.upper_bound_13_3840 has the name and
+      statement proposed for it in formal-conjectures pull request 9696.
+
+status:
+  scope: >-
+    Formalized and proved: the upper bound 3840|A| ≤ 2547N + 3840(2⌊log_4 N⌋ + 11000)
+    for every N and every consecutive-sum-free A ⊆ {1, ..., N}, and the resulting
+    asymptotic form with an O(log N) error term. Not formalized: the lower bound
+    (13/24)N − O(1), Freud's construction, and the observation (from a CP-SAT
+    search, outside Lean) that 13 is the best local bound for these rules and
+    window weights. The bound is not claimed to be sharp; the gap to the known
+    lower bound 13/24 remains.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  main_results:
+    - "Erdos867.upper_bound_explicit"
+    - "Erdos867.erdos_867.variants.upper_bound_13_3840"
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic), via Claude Code, including Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI agents wrote the strengthened local lemma, the counter encoding, the
+        certificate pipeline and the Lean proof under the direction of the
+        maintainer, and later split the proof into Lean modules and ported it to
+        Lean v4.36.0. The earlier formalization it builds on was itself produced
+        with an OpenAI Codex agent, as stated in its pull request.
+      prompting_notes: "Interactive research sessions; prompt logs are not published."
+    - method: other
+      models: []
+      framework: "python-sat (CaDiCaL), Google OR-Tools CP-SAT"
+      tool_setup: >-
+        SAT solving produced the reverse-unit-propagation refutations, checked
+        first by an independent Python RUP checker and then in the Lean kernel;
+        CP-SAT computed the minimum window cost. Scripts are in scripts/.
+  spend_usd: "subscription-based, not tracked"
+  notes: >-
+    The mathematical strategy (raise the window-cost bound in the
+    Coppersmith–Phillips local lemma using a SAT certificate) and all Lean code
+    were developed with AI agents. The Lean kernel checks every step, including
+    the certificates; the only axioms are propext, Classical.choice and
+    Quot.sound, and native_decide is not used.
+
+fidelity:
+  divergences: >-
+    Compared with Coppersmith–Phillips, the additive term is O(log N) with an
+    explicit constant (2⌊log_4 N⌋ + 11000) rather than log N. The definition of
+    consecutive-sum-free is the Formal Conjectures one: for every interval [m, n]
+    containing at least two elements of A, the sum of the elements of A in [m, n]
+    is not in A, which is equivalent to the sums a_i + ... + a_j with i < j.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    No independent human mathematical review. The maintainer's AI-assisted
+    workflow checked that the Challenge statements match the Formal Conjectures
+    definition and proposed statement, that the build has no sorry and uses only
+    the standard axioms, and that the certificates pass an independent Python RUP
+    checker before the kernel check. Novelty of the constant 13/3840 is not
+    established by a literature search beyond erdosproblems.com/867 and the
+    references it lists; to our knowledge it has not been stated before.
+
+alignment:
+  namespace: "Erdos867"
+  statements:
+    - source: "Coppersmith–Phillips (1996), upper bound, with constant improved"
+      lean: "Erdos867.upper_bound_explicit"
+      module: "Challenge"
+      status: adapted
+      note: "Explicit form, valid for every N."
+    - source: "Formal Conjectures, proposed erdos_867.variants.upper_bound_13_3840"
+      lean: "Erdos867.erdos_867.variants.upper_bound_13_3840"
+      module: "Challenge"
+      status: proved
+      note: "Asymptotic form, derived from the explicit form using ⌊log_4 N⌋ ≤ log N."
+
+acknowledgements: >-
+  Lean 4 and Mathlib; the earlier Lean formalization in Left to Solve pull
+  request 5302 (JaviSoto); Google DeepMind's Formal Conjectures for the
+  definition and statement; python-sat, CaDiCaL and OR-Tools.

@@ -1,5 +1,10 @@
-Erdos867Upper13.lean builds on the Lean proof submitted to Left to Solve
+The Lean proof in Erdos867Upper/ (first published as the single file
+Erdos867Upper13.lean) builds on the Lean proof submitted to Left to Solve
 (https://github.com/lefttosolve2/open-math-agents/pull/5302, by JaviSoto),
 published there under the Apache License 2.0. The dyadic pair-layer argument,
 the local rules and the reverse-unit-propagation checker are taken from it and
 modified as described in README.md.
+
+scripts/check-lean-sources.py and scripts/verify-comparator.sh are copied
+unchanged from PalomarTemplate (https://github.com/PalomarRegistry/PalomarTemplate),
+published under the Apache License 2.0.
